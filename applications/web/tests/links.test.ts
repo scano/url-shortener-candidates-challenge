@@ -99,3 +99,24 @@ it("accepts a trimmed HTTP URL at the length limit on another origin", async () 
   const link = await createLink(" " + target + " ");
   expect((await visit(link)).headers.get("Location")).toBe(target);
 });
+
+it("limits creation attempts for one minute without blocking redirects", async () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(0);
+  const link = await createLink(destination);
+  for (let attempt = 2; attempt <= 30; attempt++) {
+    expect((await submit("invalid")).init?.status).toBe(400);
+  }
+
+  clock.mockReturnValue(59_500);
+  const { links } = await import("../app/links.server");
+  const insert = vi.spyOn(links, "insertIfAbsent");
+  expect(await submit(destination)).toMatchObject({
+    init: { status: 429, headers: { "Retry-After": "1" } },
+  });
+  expect(insert).not.toHaveBeenCalled();
+  expect((await visit(link)).headers.get("Location")).toBe(destination);
+
+  clock.mockReturnValue(60_000);
+  await createLink(destination);
+  expect(insert).toHaveBeenCalledOnce();
+});

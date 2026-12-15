@@ -6,7 +6,15 @@ import {
   parseDestination,
   shortenUrl,
 } from "@url-shortener/engine";
+import { retryAfterSeconds } from "../creation-limit.server";
 import { links } from "../links.server";
+
+export const headers: Route.HeadersFunction = ({ actionHeaders }) => {
+  const headers = new Headers();
+  const retryAfter = actionHeaders.get("Retry-After");
+  if (retryAfter) headers.set("Retry-After", retryAfter);
+  return headers;
+};
 
 export function loader() {
   return {
@@ -15,6 +23,14 @@ export function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const wait = retryAfterSeconds();
+  if (wait) {
+    return data(
+      { error: `Too many attempts. Try again in ${wait} ${wait === 1 ? "second" : "seconds"}.` },
+      { status: 429, headers: { "Retry-After": String(wait) } },
+    );
+  }
+
   const form = await request.formData().catch(() => null);
   const destination = parseDestination(form?.get("url"));
   if (!destination.url) {

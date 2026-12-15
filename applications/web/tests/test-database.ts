@@ -10,7 +10,7 @@ const directory = mkdtempSync(join(tmpdir(), "shortener-"));
 const file = join(directory, "links.db");
 export const testDb = new PrismaClient({ datasourceUrl: "file:" + file });
 
-vi.mock("../app/db.server", () => ({ db: testDb }));
+vi.mock("../app/server/prisma.server", () => ({ db: testDb }));
 
 beforeAll(() => {
   const migrations = new URL("../prisma/migrations/", import.meta.url);

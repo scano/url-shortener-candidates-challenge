@@ -1,6 +1,6 @@
 import { redirect } from "react-router";
 import type { Route } from "./+types/s.$code";
-import { links } from "../links.server";
+import { links } from "../server/links-repository.server";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const { code } = params;

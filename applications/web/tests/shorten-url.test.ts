@@ -1,8 +1,8 @@
 import { testDb } from "./test-database";
 import { shortenUrl } from "@url-shortener/engine";
 import { expect, it, vi } from "vitest";
-import { links } from "../app/links.server";
-import { PrismaErrorCode } from "../app/prisma-errors.server";
+import { links } from "../app/server/links-repository.server";
+import { PrismaErrorCode } from "../app/server/prisma-errors.server";
 
 const original = "https://example.org/first";
 const other = "https://example.org/second";

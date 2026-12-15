@@ -1,5 +1,5 @@
 import type { UrlRepository } from "@url-shortener/engine";
-import { db } from "./db.server";
+import { db } from "./prisma.server";
 import { isPrismaError, PrismaErrorCode } from "./prisma-errors.server";
 
 export const links: UrlRepository = {

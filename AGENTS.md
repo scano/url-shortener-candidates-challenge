@@ -11,6 +11,9 @@ the user requested. A planning request ends with documentation.
   business rules in `libs/engine`, HTTP concerns in the routes and database
   details in the storage implementation. Pass in only the operations a
   caller needs.
+- Keep server-only web modules in `applications/web/app/server/` with the
+  `.server.ts` suffix. Keep this directory flat until grouping related
+  modules would make them easier to find.
 - Write short functions with descriptive names, explicit inputs and early
   returns. Extract a helper when its name makes the caller easier to read.
   Prefer plain functions and small types over class hierarchies.

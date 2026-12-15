@@ -70,7 +70,7 @@ it("returns HTTP 404 for an unknown code", async () => {
 });
 
 it("offers a retry when all generated codes are taken", async () => {
-  const { links } = await import("../app/links.server");
+  const { links } = await import("../app/server/links-repository.server");
   vi.spyOn(links, "insertIfAbsent").mockResolvedValue(false);
   expect(await submit(destination)).toMatchObject({
     init: { status: 503 },
@@ -91,7 +91,7 @@ it.each([
   origin + "/S/existing?query=1",
   "https://example.org/".padEnd(2049, "a"),
 ])("rejects invalid input without writing (case %#)", async (input) => {
-  const { links } = await import("../app/links.server");
+  const { links } = await import("../app/server/links-repository.server");
   const insert = vi.spyOn(links, "insertIfAbsent");
   const result = await submit(input);
   expect(insert).not.toHaveBeenCalled();
@@ -115,7 +115,7 @@ it("limits creation attempts for one minute without blocking redirects", async (
   }
 
   clock.mockReturnValue(59_500);
-  const { links } = await import("../app/links.server");
+  const { links } = await import("../app/server/links-repository.server");
   const insert = vi.spyOn(links, "insertIfAbsent");
   expect(await submit(destination)).toMatchObject({
     data: { success: false, error: expect.any(String) },

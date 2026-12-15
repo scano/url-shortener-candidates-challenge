@@ -7,8 +7,8 @@ import {
   parseDestination,
   shortenUrl,
 } from "@url-shortener/engine";
-import { retryAfterSeconds } from "../creation-limit.server";
-import { links } from "../links.server";
+import { retryAfterSeconds } from "../server/creation-limit.server";
+import { links } from "../server/links-repository.server";
 
 type ActionSuccess = { success: true; shortenedUrl: string };
 type ActionError = { success: false; error: string };

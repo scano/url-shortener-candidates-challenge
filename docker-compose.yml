@@ -8,3 +8,8 @@ services:
     environment:
       - NODE_ENV=production
       - PUBLIC_URL=http://localhost:3000
+    volumes:
+      - links:/app/applications/web/prisma/data
+
+volumes:
+  links:

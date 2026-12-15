@@ -1,3 +1,4 @@
+import { testDb } from "./test-database";
 import { afterEach, expect, it, vi } from "vitest";
 
 const origin = "https://short.example";
@@ -122,4 +123,13 @@ it("limits creation attempts for one minute without blocking redirects", async (
   clock.mockReturnValue(60_000);
   await createLink(destination);
   expect(insert).toHaveBeenCalledOnce();
+});
+
+it("resolves a saved link after reloading the server modules", async () => {
+  const link = await createLink(destination);
+  await testDb.$disconnect();
+  vi.resetModules();
+  const response = await visit(link);
+  expect(response.status).toBe(302);
+  expect(response.headers.get("Location")).toBe(destination);
 });

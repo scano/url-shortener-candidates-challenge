@@ -1,3 +1,4 @@
+import "./test-database";
 import { shortenUrl } from "@url-shortener/engine";
 import { expect, it, vi } from "vitest";
 import { links } from "../app/links.server";
@@ -45,6 +46,7 @@ it("accepts only one concurrent insert for the same code", async () => {
     links.insertIfAbsent("sameCode", original),
     links.insertIfAbsent("sameCode", other),
   ]);
-  expect(results).toEqual([true, false]);
-  expect(await links.find("sameCode")).toBe(original);
+  expect(results.filter(Boolean)).toHaveLength(1);
+  const winner = results[0] ? original : other;
+  expect(await links.find("sameCode")).toBe(winner);
 });

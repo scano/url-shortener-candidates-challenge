@@ -18,20 +18,48 @@ url-shortener/
 | [Tailwind CSS](https://tailwindcss.com/)      | Utility-first CSS framework for rapid UI development                                              |
 | [Vite](https://vite.dev/)                     | Fast build tool and dev server with hot module replacement                                        |
 
-## Local Setup
+## Docker Setup
+
+Run from the repository root with Docker Compose and port 3000 available.
 
 ```bash
-pnpm install
+docker compose up --build -d
+docker compose logs -f web
+```
+
+Open [localhost:3000](http://localhost:3000) once React Router starts.
+The image generates Prisma Client during the build. The container applies
+pending migrations before starting the server. SQLite stores its database
+in the named volume `links`. No local Node installation or .env file is required.
+
+To check persistence, shorten `https://example.org/profile?q=1#about` and
+copy the generated link. Run `docker compose up -d --force-recreate web`.
+Once the server is ready, run `curl -i 'YOUR_COPIED_LINK'` with that same
+link. Expect HTTP 302 and the original destination in the Location header.
+
+Stop with `docker compose down`. Removing the volume deletes the stored links.
+
+## Local Setup
+
+Use Node.js 22.14+ and pnpm 10.20.0. The tests use Node's built-in SQLite
+module to apply migrations to temporary databases.
+
+```bash
+pnpm install --frozen-lockfile
 cp .env.example .env
+pnpm db:setup
 pnpm dev
 ```
 
-Open `http://localhost:5173`
+Open [localhost:5173](http://localhost:5173). Keep `PUBLIC_URL` in sync
+with the development server's origin. The local database lives at
+`applications/web/prisma/data/links.db` and is separate from the Docker volume.
+Run `pnpm db:setup` again after pulling schema changes.
 
-## Docker Setup
+## Checks
 
 ```bash
-docker-compose up --build
+pnpm test
+pnpm typecheck
+pnpm build
 ```
-
-Open `http://localhost:3000`

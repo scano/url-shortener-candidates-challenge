@@ -1,7 +1,7 @@
 # URL Shortener
 
 This demo has a shared link list. Anyone who can access the app can read
-the 50 most recent destinations. Use public test URLs.
+the 10 most recent destinations. Use public test URLs.
 
 Each successful resolution increments the click count and records the last
 visit, including automated previews. Unknown codes return 404 without a

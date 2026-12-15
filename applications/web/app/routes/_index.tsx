@@ -14,6 +14,8 @@ type ActionSuccess = { success: true; shortenedUrl: string };
 type ActionError = { success: false; error: string };
 type ActionResult = ActionSuccess | ActionError;
 
+const recentLinkLimit = 10;
+
 export const headers: Route.HeadersFunction = ({ actionHeaders }) => {
   const headers = new Headers();
   const retryAfter = actionHeaders.get("Retry-After");
@@ -22,7 +24,7 @@ export const headers: Route.HeadersFunction = ({ actionHeaders }) => {
 };
 
 export async function loader() {
-  const { recentLinks, totalLinks, totalClicks } = await links.overview(50);
+  const { recentLinks, totalLinks, totalClicks } = await links.overview(recentLinkLimit);
   return {
     totalLinks,
     totalClicks,

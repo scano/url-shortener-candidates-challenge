@@ -4,6 +4,7 @@ const origin = "https://short.example";
 const destination = "https://example.org/profile?q=1#about";
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.resetModules();
 });
@@ -50,5 +51,13 @@ it("reports an error for an empty URL", async () => {
 it("returns HTTP 404 for an unknown code", async () => {
   await expect(visit(origin + "/s/missing")).rejects.toMatchObject({
     status: 404,
+  });
+});
+
+it("offers a retry when all generated codes are taken", async () => {
+  const { links } = await import("../app/links.server");
+  vi.spyOn(links, "insertIfAbsent").mockResolvedValue(false);
+  expect(await submit(destination)).toEqual({
+    error: "Could not create a unique short link. Please try again.",
   });
 });

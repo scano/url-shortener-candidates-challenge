@@ -18,6 +18,9 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const shortCode = await shortenUrl(url, links);
+  if (shortCode === null) {
+    return { error: "Could not create a unique short link. Please try again." };
+  }
 
   return {
     shortenedUrl: buildShortUrl(shortCode),

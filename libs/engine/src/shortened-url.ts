@@ -1,6 +1,19 @@
-export const shortenedUrls: Map<string, string> = new Map();
+export interface UrlRepository {
+  save(code: string, destination: string): Promise<void>;
+  find(code: string): Promise<string | undefined>;
+}
 
-export function generateShortCode(): string {
+export async function shortenUrl(
+  destination: string,
+  repository: Pick<UrlRepository, "save">,
+  generateCode = generateShortCode,
+): Promise<string> {
+  const code = generateCode();
+  await repository.save(code, destination);
+  return code;
+}
+
+function generateShortCode(): string {
   const chars = "abc";
   const length = 2;
   let code = "";

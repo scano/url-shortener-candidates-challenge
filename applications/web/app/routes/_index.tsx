@@ -1,14 +1,11 @@
 import { Form, useActionData } from "react-router";
 import type { Route } from "./+types/_index";
-import {
-  baseUrl,
-  shortenedUrls,
-  generateShortCode,
-} from "@url-shortener/engine";
+import { baseUrl, buildShortUrl, shortenUrl } from "@url-shortener/engine";
+import { links } from "../links.server";
 
 export function loader() {
   return {
-    baseUrl: baseUrl ? baseUrl + "/s/" : "-",
+    baseUrl: baseUrl ? buildShortUrl() : "-",
   };
 }
 
@@ -20,12 +17,10 @@ export async function action({ request }: Route.ActionArgs) {
     return { error: "URL is required" };
   }
 
-  const shortCode = generateShortCode();
-
-  shortenedUrls.set(shortCode, url);
+  const shortCode = await shortenUrl(url, links);
 
   return {
-    shortenedUrl: `${baseUrl}/s/${shortCode}`,
+    shortenedUrl: buildShortUrl(shortCode),
   };
 }
 

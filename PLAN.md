@@ -57,8 +57,9 @@ generates a code and writes directly to a shared map. The
 Changing storage currently means changing both routes.
 
 Move creation rules into `libs/engine`. Give the engine a small storage
-contract and a replaceable code generator. Keep HTTP responses and
-`PUBLIC_URL` in the web application. Start with the map behind the contract
+contract and a replaceable code generator. Keep HTTP responses in the web
+application. Keep `PUBLIC_URL` and short link formatting together in the
+engine so the form and list share one URL builder. Start with the map behind the contract
 so we can test the existing behavior before introducing a database.
 
 **Check** that a stored code resolves to its destination and an unknown

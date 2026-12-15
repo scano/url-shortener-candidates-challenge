@@ -42,6 +42,9 @@ permission denial were simulated.
 
 ## What I Would Do With More Time
 
+- Let people set an optional expiration date when creating a short link.
+  For example, a campaign link could stop redirecting when the offer ends
+  and show visitors that it has expired.
 - Restrict listings by owner before accepting private links. Anyone with
   access to this demo can see recent destinations.
 - Add per-client limits at a trusted gateway. One client can currently

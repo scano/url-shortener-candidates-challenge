@@ -22,7 +22,7 @@ async function submit(url: string) {
 
 async function createLink(input: string) {
   const { data } = await submit(input);
-  if (!("shortenedUrl" in data)) throw new Error(data.error);
+  if (!data.success) throw new Error(data.error);
   return data.shortenedUrl;
 }
 
@@ -38,8 +38,10 @@ async function visit(link: string) {
 }
 
 it("creates a short link under the configured public origin", async () => {
-  const shortenedUrl = await createLink(destination);
-  expect(shortenedUrl).toMatch(/^https:\/\/short\.example\/s\/[^/?#]+$/);
+  expect((await submit(destination)).data).toEqual({
+    success: true,
+    shortenedUrl: expect.stringMatching(/^https:\/\/short\.example\/s\/[^/?#]+$/),
+  });
 });
 
 it("redirects with HTTP 302 and preserves the query and fragment", async () => {
@@ -52,7 +54,7 @@ it("redirects with HTTP 302 and preserves the query and fragment", async () => {
 it("reports an error for an empty URL", async () => {
   expect(await submit("")).toMatchObject({
     init: { status: 400 },
-    data: { error: "URL is required" },
+    data: { success: false, error: "URL is required" },
   });
 });
 
@@ -67,7 +69,7 @@ it("offers a retry when all generated codes are taken", async () => {
   vi.spyOn(links, "insertIfAbsent").mockResolvedValue(false);
   expect(await submit(destination)).toMatchObject({
     init: { status: 503 },
-    data: { error: "Could not create a unique short link. Please try again." },
+    data: { success: false, error: "Could not create a unique short link. Please try again." },
   });
 });
 
@@ -90,7 +92,7 @@ it.each([
   expect(insert).not.toHaveBeenCalled();
   expect(result).toMatchObject({
     init: { status: 400 },
-    data: { error: expect.any(String) },
+    data: { success: false, error: expect.any(String) },
   });
 });
 
@@ -111,6 +113,7 @@ it("limits creation attempts for one minute without blocking redirects", async (
   const { links } = await import("../app/links.server");
   const insert = vi.spyOn(links, "insertIfAbsent");
   expect(await submit(destination)).toMatchObject({
+    data: { success: false, error: expect.any(String) },
     init: { status: 429, headers: { "Retry-After": "1" } },
   });
   expect(insert).not.toHaveBeenCalled();

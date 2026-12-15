@@ -9,6 +9,10 @@ import {
 import { retryAfterSeconds } from "../creation-limit.server";
 import { links } from "../links.server";
 
+type ActionSuccess = { success: true; shortenedUrl: string };
+type ActionError = { success: false; error: string };
+type ActionResult = ActionSuccess | ActionError;
+
 export const headers: Route.HeadersFunction = ({ actionHeaders }) => {
   const headers = new Headers();
   const retryAfter = actionHeaders.get("Retry-After");
@@ -25,27 +29,36 @@ export function loader() {
 export async function action({ request }: Route.ActionArgs) {
   const wait = retryAfterSeconds();
   if (wait) {
-    return data(
-      { error: `Too many attempts. Try again in ${wait} ${wait === 1 ? "second" : "seconds"}.` },
+    return data<ActionResult>(
+      {
+        success: false,
+        error: `Too many attempts. Try again in ${wait} ${wait === 1 ? "second" : "seconds"}.`,
+      },
       { status: 429, headers: { "Retry-After": String(wait) } },
     );
   }
 
   const form = await request.formData().catch(() => null);
   const destination = parseDestination(form?.get("url"));
-  if (!destination.url) {
-    return data({ error: destination.error }, { status: 400 });
+  if (!destination.success) {
+    return data<ActionResult>(destination, { status: 400 });
   }
 
   const shortCode = await shortenUrl(destination.url, links);
   if (shortCode === null) {
-    return data(
-      { error: "Could not create a unique short link. Please try again." },
+    return data<ActionResult>(
+      {
+        success: false,
+        error: "Could not create a unique short link. Please try again.",
+      },
       { status: 503 },
     );
   }
 
-  return data({ shortenedUrl: buildShortUrl(shortCode) });
+  return data<ActionResult>({
+    success: true,
+    shortenedUrl: buildShortUrl(shortCode),
+  });
 }
 
 export function meta({}: Route.MetaArgs) {
@@ -88,7 +101,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           </div>
         </Form>
 
-        {actionData && "shortenedUrl" in actionData && (
+        {actionData?.success && (
           <div className="mt-8 p-4 bg-violet-400 rounded-3xl border-4 border-double border-yellow-500 -rotate-1">
             <p className="text-lg text-lime-300 mb-2 font-black uppercase">
               Your shortened URL:
@@ -104,7 +117,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           </div>
         )}
 
-        {actionData && "error" in actionData && (
+        {actionData?.success === false && (
           <div className="mt-8 p-4 bg-lime-500 rounded-none border-8 border-solid border-red-700">
             <p className="text-2xl text-blue-800 font-black">
               {actionData.error}

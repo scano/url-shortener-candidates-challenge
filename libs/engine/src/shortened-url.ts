@@ -6,10 +6,24 @@ const generateShortCode = customAlphabet(
 );
 const maxAttempts = 5;
 
+export interface ShortLink {
+  code: string;
+  destination: string;
+  createdAt: Date;
+  clicks: number;
+  lastClickedAt: Date | null;
+}
+
 export interface UrlRepository {
   /** Insert atomically. Return false only if the code is already taken. */
   insertIfAbsent(code: string, destination: string): Promise<boolean>;
-  find(code: string): Promise<string | undefined>;
+  /** Count a successful resolution and return its destination in one write. */
+  recordClick(code: string): Promise<string | undefined>;
+  overview(limit: number): Promise<{
+    recentLinks: ShortLink[];
+    totalLinks: number;
+    totalClicks: number;
+  }>;
 }
 
 export async function shortenUrl(

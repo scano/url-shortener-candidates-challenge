@@ -1,10 +1,15 @@
-import "./test-database";
+import { testDb } from "./test-database";
 import { shortenUrl } from "@url-shortener/engine";
 import { expect, it, vi } from "vitest";
 import { links } from "../app/links.server";
 
 const original = "https://example.org/first";
 const other = "https://example.org/second";
+
+async function storedDestination(code: string) {
+  const link = await testDb.shortLink.findUniqueOrThrow({ where: { code } });
+  return link.destination;
+}
 
 it("preserves the first destination when a generated code is already taken", async () => {
   const generate = vi
@@ -17,9 +22,9 @@ it("preserves the first destination when a generated code is already taken", asy
   const second = await shortenUrl(other, links, generate);
 
   expect(first).toBe("occupied");
-  expect(await links.find("occupied")).toBe(original);
+  expect(await storedDestination("occupied")).toBe(original);
   expect(second).toBe("newCode2");
-  expect(await links.find("newCode2")).toBe(other);
+  expect(await storedDestination("newCode2")).toBe(other);
 });
 
 it("generates eight alphanumeric characters by default", async () => {
@@ -48,5 +53,5 @@ it("accepts only one concurrent insert for the same code", async () => {
   ]);
   expect(results.filter(Boolean)).toHaveLength(1);
   const winner = results[0] ? original : other;
-  expect(await links.find("sameCode")).toBe(winner);
+  expect(await storedDestination("sameCode")).toBe(winner);
 });

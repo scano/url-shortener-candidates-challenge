@@ -1,5 +1,13 @@
 # URL Shortener
 
+This demo has a shared link list. Anyone who can access the app can read
+the 50 most recent destinations. Use public test URLs.
+
+Each successful resolution increments the click count and records the last
+visit, including automated previews. Unknown codes return 404 without a
+write. The home loader returns totals across all links, including those
+outside the recent list.
+
 ## Tech Stack
 
 ```
@@ -54,7 +62,8 @@ pnpm dev
 Open [localhost:5173](http://localhost:5173). Keep `PUBLIC_URL` in sync
 with the development server's origin. The local database lives at
 `applications/web/prisma/data/links.db` and is separate from the Docker volume.
-Run `pnpm db:setup` again after pulling schema changes.
+After pulling schema changes, stop the development server, run
+`pnpm db:setup` and restart `pnpm dev` to reload the generated Prisma Client.
 
 ## Checks
 

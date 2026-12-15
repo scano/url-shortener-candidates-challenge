@@ -5,11 +5,14 @@ import { links } from "../links.server";
 export async function loader({ params }: Route.LoaderArgs) {
   const { code } = params;
 
-  const url = await links.find(code);
+  const url = await links.recordClick(code);
 
   if (!url) {
     throw new Response("Not Found", { status: 404 });
   }
 
-  return redirect(url);
+  return redirect(url, {
+    status: 302,
+    headers: { "Cache-Control": "no-store" },
+  });
 }

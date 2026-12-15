@@ -19,11 +19,37 @@ export const links: UrlRepository = {
     }
   },
 
-  async find(code) {
-    const link = await db.shortLink.findUnique({
-      where: { code },
-      select: { destination: true },
-    });
-    return link?.destination;
+  async recordClick(code) {
+    try {
+      const link = await db.shortLink.update({
+        where: { code },
+        data: { clicks: { increment: 1 }, lastClickedAt: new Date() },
+        select: { destination: true },
+      });
+      return link.destination;
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2025"
+      ) {
+        return undefined;
+      }
+      throw error;
+    }
+  },
+
+  async overview(limit) {
+    const [recentLinks, totals] = await db.$transaction([
+      db.shortLink.findMany({
+        orderBy: [{ createdAt: "desc" }, { code: "desc" }],
+        take: limit,
+      }),
+      db.shortLink.aggregate({ _count: true, _sum: { clicks: true } }),
+    ]);
+    return {
+      recentLinks,
+      totalLinks: totals._count,
+      totalClicks: totals._sum.clicks ?? 0,
+    };
   },
 };

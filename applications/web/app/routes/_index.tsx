@@ -20,9 +20,10 @@ export const headers: Route.HeadersFunction = ({ actionHeaders }) => {
   return headers;
 };
 
-export function loader() {
+export async function loader() {
   return {
     baseUrl: baseUrl ? buildShortUrl() : "-",
+    ...(await links.overview(50)),
   };
 }
 

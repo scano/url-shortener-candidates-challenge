@@ -8,7 +8,11 @@ datasource db {
 }
 
 model ShortLink {
-  code        String   @id
-  destination String
-  createdAt   DateTime @default(now())
+  code          String    @id
+  destination   String
+  createdAt     DateTime  @default(now())
+  clicks        Int       @default(0)
+  lastClickedAt DateTime?
+
+  @@index([createdAt, code])
 }

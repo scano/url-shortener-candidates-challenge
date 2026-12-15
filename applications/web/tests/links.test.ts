@@ -1,8 +1,12 @@
 import { testDb } from "./test-database";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const origin = "https://short.example";
 const destination = "https://example.org/profile?q=1#about";
+
+beforeEach(async () => {
+  await testDb.shortLink.deleteMany();
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -132,4 +136,51 @@ it("resolves a saved link after reloading the server modules", async () => {
   const response = await visit(link);
   expect(response.status).toBe(302);
   expect(response.headers.get("Location")).toBe(destination);
+});
+
+it("counts 20 concurrent redirects without losing visits", async () => {
+  const link = await createLink(destination);
+  const code = new URL(link).pathname.slice("/s/".length);
+  const stored = () => testDb.shortLink.findUniqueOrThrow({ where: { code } });
+  expect(await stored()).toMatchObject({ clicks: 0, lastClickedAt: null });
+
+  const start = Date.now();
+  const responses = await Promise.all(Array.from({ length: 20 }, () => visit(link)));
+  for (const response of responses) {
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe(destination);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  }
+
+  const result = await stored();
+  expect(result.clicks).toBe(20);
+  expect(result.lastClickedAt?.getTime()).toBeGreaterThanOrEqual(start);
+
+  await expect(visit(origin + "/s/missing")).rejects.toMatchObject({ status: 404 });
+  expect(await stored()).toEqual(result);
+});
+
+it("lists the latest 50 links while counting clicks across the entire collection", async () => {
+  const { loader } = await import("../app/routes/_index");
+  const empty = await loader();
+  expect(empty).toMatchObject({ recentLinks: [], totalLinks: 0, totalClicks: 0 });
+
+  await testDb.shortLink.createMany({
+    data: Array.from({ length: 51 }, (_, index) => ({
+      code: "link" + index,
+      destination,
+      createdAt: new Date(2026, 0, 1, 0, 0, index),
+      clicks: index === 0 ? 3 : 1,
+    })),
+  });
+
+  const overview = await loader();
+  expect(overview.recentLinks).toHaveLength(50);
+  expect(overview.recentLinks[0].code).toBe("link50");
+  expect(overview.recentLinks[49].code).toBe("link1");
+  expect(overview.totalLinks).toBe(51);
+  expect(overview.totalClicks).toBe(53);
+
+  await expect(visit(origin + "/s/missing")).rejects.toMatchObject({ status: 404 });
+  expect(await loader()).toEqual(overview);
 });

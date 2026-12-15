@@ -6,7 +6,10 @@ export function CopyButton({ url }: { url: string }) {
 
   useEffect(() => {
     if (!feedback) return;
-    const timer = setTimeout(() => setFeedback(null), feedback === "copied" ? 2000 : 5000);
+    const timer = setTimeout(
+      () => setFeedback(null),
+      feedback === "copied" ? 2000 : 5000,
+    );
     return () => clearTimeout(timer);
   }, [feedback]);
 
@@ -26,7 +29,7 @@ export function CopyButton({ url }: { url: string }) {
         onClick={copy}
         aria-label={"Copy " + url}
         title="Copy short link"
-        className="flex size-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-xs transition-colors hover:border-brand hover:text-brand"
+        className="icon-button"
       >
         {feedback === "copied" ? (
           <Check size={17} className="text-brand" aria-hidden />
@@ -39,7 +42,8 @@ export function CopyButton({ url }: { url: string }) {
         className="absolute right-0 bottom-full z-10 mb-1 w-max max-w-48 rounded-md bg-slate-900 px-3 py-2 text-xs text-white empty:hidden"
       >
         {feedback === "copied" && "Copied"}
-        {feedback === "failed" && "Clipboard unavailable. Select and copy the link manually."}
+        {feedback === "failed" &&
+          "Clipboard unavailable. Select and copy the link manually."}
       </span>
     </div>
   );

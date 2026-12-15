@@ -161,6 +161,7 @@ it("counts 20 concurrent redirects without losing visits", async () => {
 });
 
 it("lists the latest 50 links while counting clicks across the entire collection", async () => {
+  vi.stubEnv("PUBLIC_URL", origin);
   const { loader } = await import("../app/routes/_index");
   const empty = await loader();
   expect(empty).toMatchObject({ recentLinks: [], totalLinks: 0, totalClicks: 0 });
@@ -176,11 +177,21 @@ it("lists the latest 50 links while counting clicks across the entire collection
 
   const overview = await loader();
   expect(overview.recentLinks).toHaveLength(50);
-  expect(overview.recentLinks[0].code).toBe("link50");
+  expect(overview.recentLinks[0]).toMatchObject({
+    code: "link50",
+    shortenedUrl: origin + "/s/link50",
+    destination,
+    clicks: 1,
+  });
   expect(overview.recentLinks[49].code).toBe("link1");
   expect(overview.totalLinks).toBe(51);
   expect(overview.totalClicks).toBe(53);
 
   await expect(visit(origin + "/s/missing")).rejects.toMatchObject({ status: 404 });
   expect(await loader()).toEqual(overview);
+
+  await visit(overview.recentLinks[0].shortenedUrl);
+  const refreshed = await loader();
+  expect(refreshed.recentLinks[0].clicks).toBe(2);
+  expect(refreshed.totalClicks).toBe(54);
 });

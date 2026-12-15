@@ -1,9 +1,9 @@
 import { Globe } from "lucide-react";
 import { data } from "react-router";
+import { RecentLinks } from "../components/RecentLinks";
 import { ShortenForm } from "../components/ShortenForm";
 import type { Route } from "./+types/_index";
 import {
-  baseUrl,
   buildShortUrl,
   parseDestination,
   shortenUrl,
@@ -23,9 +23,14 @@ export const headers: Route.HeadersFunction = ({ actionHeaders }) => {
 };
 
 export async function loader() {
+  const { recentLinks, totalLinks, totalClicks } = await links.overview(50);
   return {
-    baseUrl: baseUrl ? buildShortUrl() : "-",
-    ...(await links.overview(50)),
+    totalLinks,
+    totalClicks,
+    recentLinks: recentLinks.map((link) => ({
+      ...link,
+      shortenedUrl: buildShortUrl(link.code),
+    })),
   };
 }
 
@@ -74,7 +79,7 @@ export function meta() {
   ];
 }
 
-export default function Index() {
+export default function Index({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <header className="border-b border-slate-200 bg-white">
@@ -90,6 +95,7 @@ export default function Index() {
       </header>
       <main className="workspace py-10 sm:py-16">
         <ShortenForm />
+        <RecentLinks {...loaderData} />
       </main>
     </>
   );

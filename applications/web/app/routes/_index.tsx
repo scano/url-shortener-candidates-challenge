@@ -1,6 +1,11 @@
-import { Form, useActionData } from "react-router";
+import { data, Form, useActionData } from "react-router";
 import type { Route } from "./+types/_index";
-import { baseUrl, buildShortUrl, shortenUrl } from "@url-shortener/engine";
+import {
+  baseUrl,
+  buildShortUrl,
+  parseDestination,
+  shortenUrl,
+} from "@url-shortener/engine";
 import { links } from "../links.server";
 
 export function loader() {
@@ -10,21 +15,21 @@ export function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const url = formData.get("url") as string;
-
-  if (!url) {
-    return { error: "URL is required" };
+  const form = await request.formData().catch(() => null);
+  const destination = parseDestination(form?.get("url"));
+  if (!destination.url) {
+    return data({ error: destination.error }, { status: 400 });
   }
 
-  const shortCode = await shortenUrl(url, links);
+  const shortCode = await shortenUrl(destination.url, links);
   if (shortCode === null) {
-    return { error: "Could not create a unique short link. Please try again." };
+    return data(
+      { error: "Could not create a unique short link. Please try again." },
+      { status: 503 },
+    );
   }
 
-  return {
-    shortenedUrl: buildShortUrl(shortCode),
-  };
+  return data({ shortenedUrl: buildShortUrl(shortCode) });
 }
 
 export function meta({}: Route.MetaArgs) {
@@ -67,7 +72,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           </div>
         </Form>
 
-        {actionData?.shortenedUrl && (
+        {actionData && "shortenedUrl" in actionData && (
           <div className="mt-8 p-4 bg-violet-400 rounded-3xl border-4 border-double border-yellow-500 -rotate-1">
             <p className="text-lg text-lime-300 mb-2 font-black uppercase">
               Your shortened URL:
@@ -83,7 +88,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
           </div>
         )}
 
-        {actionData?.error && (
+        {actionData && "error" in actionData && (
           <div className="mt-8 p-4 bg-lime-500 rounded-none border-8 border-solid border-red-700">
             <p className="text-2xl text-blue-800 font-black">
               {actionData.error}

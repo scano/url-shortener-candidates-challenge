@@ -20,6 +20,12 @@ async function submit(url: string) {
   return action({ request, params: {}, context: {}, unstable_pattern: "/" });
 }
 
+async function createLink(input: string) {
+  const { data } = await submit(input);
+  if (!("shortenedUrl" in data)) throw new Error(data.error);
+  return data.shortenedUrl;
+}
+
 async function visit(link: string) {
   const { loader } = await import("../app/routes/s.$code");
   const code = new URL(link).pathname.slice("/s/".length);
@@ -32,20 +38,22 @@ async function visit(link: string) {
 }
 
 it("creates a short link under the configured public origin", async () => {
-  const { shortenedUrl } = await submit(destination);
+  const shortenedUrl = await createLink(destination);
   expect(shortenedUrl).toMatch(/^https:\/\/short\.example\/s\/[^/?#]+$/);
 });
 
 it("redirects with HTTP 302 and preserves the query and fragment", async () => {
-  const { shortenedUrl } = await submit(destination);
-  if (!shortenedUrl) throw new Error("Expected a short link");
+  const shortenedUrl = await createLink(destination);
   const response = await visit(shortenedUrl);
   expect(response.status).toBe(302);
   expect(response.headers.get("Location")).toBe(destination);
 });
 
 it("reports an error for an empty URL", async () => {
-  expect(await submit("")).toEqual({ error: "URL is required" });
+  expect(await submit("")).toMatchObject({
+    init: { status: 400 },
+    data: { error: "URL is required" },
+  });
 });
 
 it("returns HTTP 404 for an unknown code", async () => {
@@ -57,7 +65,37 @@ it("returns HTTP 404 for an unknown code", async () => {
 it("offers a retry when all generated codes are taken", async () => {
   const { links } = await import("../app/links.server");
   vi.spyOn(links, "insertIfAbsent").mockResolvedValue(false);
-  expect(await submit(destination)).toEqual({
-    error: "Could not create a unique short link. Please try again.",
+  expect(await submit(destination)).toMatchObject({
+    init: { status: 503 },
+    data: { error: "Could not create a unique short link. Please try again." },
   });
+});
+
+it.each([
+  "   ",
+  "example.org",
+  "/relative",
+  "https://",
+  "https:///missing-host",
+  "ftp://example.org",
+  "javascript:alert(1)",
+  "https://user:password@example.org",
+  origin + "/s/existing",
+  origin + "/S/existing?query=1",
+  "https://example.org/".padEnd(2049, "a"),
+])("rejects invalid input without writing (case %#)", async (input) => {
+  const { links } = await import("../app/links.server");
+  const insert = vi.spyOn(links, "insertIfAbsent");
+  const result = await submit(input);
+  expect(insert).not.toHaveBeenCalled();
+  expect(result).toMatchObject({
+    init: { status: 400 },
+    data: { error: expect.any(String) },
+  });
+});
+
+it("accepts a trimmed HTTP URL at the length limit on another origin", async () => {
+  const target = "http://example.org/s/".padEnd(2048, "a");
+  const link = await createLink(" " + target + " ");
+  expect((await visit(link)).headers.get("Location")).toBe(target);
 });

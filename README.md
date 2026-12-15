@@ -8,6 +8,9 @@ visit, including automated previews. Unknown codes return 404 without a
 write. The home loader returns totals across all links, including those
 outside the recent list.
 
+See [the submission](CHALLENGE_SUBMISSION.md) for design decisions, verification
+and limitations. The [implementation plan](PLAN.md) describes the starter.
+
 ## Tech Stack
 
 ```
@@ -25,6 +28,9 @@ url-shortener/
 | [TypeScript](https://www.typescriptlang.org/) | Typed superset of JavaScript for catching errors at compile time                                  |
 | [Tailwind CSS](https://tailwindcss.com/)      | Utility-first CSS framework for rapid UI development                                              |
 | [Vite](https://vite.dev/)                     | Fast build tool and dev server with hot module replacement                                        |
+| Prisma and SQLite | Store links and update click counts atomically |
+| Nano ID | Generate eight-character alphanumeric codes |
+| Vitest | Test the engine, route handlers and SQLite repository |
 
 ## Docker Setup
 
@@ -40,10 +46,16 @@ The image generates Prisma Client during the build. The container applies
 pending migrations before starting the server. SQLite stores its database
 in the named volume `links`. No local Node installation or .env file is required.
 
-To check persistence, shorten `https://example.org/profile?q=1#about` and
-copy the generated link. Run `docker compose up -d --force-recreate web`.
-Once the server is ready, run `curl -i 'YOUR_COPIED_LINK'` with that same
-link. Expect HTTP 302 and the original destination in the Location header.
+### Quick verification
+
+1. Submit `ftp://example.org` and check for an inline validation message.
+2. Shorten `https://example.org/profile?q=1#about` and copy the short URL.
+3. Run `curl -i 'YOUR_COPIED_LINK'` with that URL. Expect HTTP 302,
+   the full destination in `Location` and `Cache-Control: no-store`.
+4. Click **Refresh statistics**. The new row should show one click.
+5. Run `docker compose up -d --force-recreate web`. Reload once the server
+   starts. The row and count should persist, and the same link should still
+   redirect.
 
 Stop with `docker compose down`. Removing the volume deletes the stored links.
 

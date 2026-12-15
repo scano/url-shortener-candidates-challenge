@@ -1,4 +1,3 @@
-import { Globe } from "lucide-react";
 import { data } from "react-router";
 import { RecentLinks } from "../components/RecentLinks";
 import { ShortenForm } from "../components/ShortenForm";
@@ -83,14 +82,9 @@ export default function Index({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <header className="border-b border-slate-200 bg-white">
-        <div className="workspace flex h-18 items-center justify-between">
-          <div className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
-            <img src="/mark.svg" width="34" height="34" alt="" />
-            Shortlink
-          </div>
-          <span className="flex items-center gap-2 text-xs font-medium text-slate-600 sm:text-sm">
-            <Globe size={16} aria-hidden /> Public workspace
-          </span>
+        <div className="workspace flex h-18 items-center gap-2.5 text-xl font-bold tracking-tight">
+          <img src="/mark.svg" width="34" height="34" alt="" />
+          Shortlink
         </div>
       </header>
       <main className="workspace py-10 sm:py-16">

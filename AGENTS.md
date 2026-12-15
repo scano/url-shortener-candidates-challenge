@@ -14,6 +14,8 @@ the user requested. A planning request ends with documentation.
 - Write short functions with descriptive names, explicit inputs and early
   returns. Extract a helper when its name makes the caller easier to read.
   Prefer plain functions and small types over class hierarchies.
+- Give opaque values such as database error codes descriptive constants.
+  Keep the mapping in the module that understands the external system.
 - Validate external input at the boundary. Handle expected failures
   explicitly. Keep internal errors out of user-facing messages.
 - Keep the UI compact and consistent. Use semantic HTML, visible focus,

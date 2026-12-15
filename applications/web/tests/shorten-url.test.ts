@@ -2,6 +2,7 @@ import { testDb } from "./test-database";
 import { shortenUrl } from "@url-shortener/engine";
 import { expect, it, vi } from "vitest";
 import { links } from "../app/links.server";
+import { PrismaErrorCode } from "../app/prisma-errors.server";
 
 const original = "https://example.org/first";
 const other = "https://example.org/second";
@@ -44,6 +45,18 @@ it("propagates a storage failure without retrying", async () => {
   const insertIfAbsent = vi.fn().mockRejectedValue(failure);
   await expect(shortenUrl(original, { insertIfAbsent })).rejects.toBe(failure);
   expect(insertIfAbsent).toHaveBeenCalledTimes(1);
+});
+
+it("propagates non-Prisma errors even when their code matches a missing record", async () => {
+  const failure = Object.assign(new Error("Storage unavailable"), {
+    code: PrismaErrorCode.RECORD_NOT_FOUND,
+  });
+  const update = vi.spyOn(testDb.shortLink, "update").mockRejectedValueOnce(failure);
+  try {
+    await expect(links.recordClick("missing")).rejects.toBe(failure);
+  } finally {
+    update.mockRestore();
+  }
 });
 
 it("accepts only one concurrent insert for the same code", async () => {

@@ -1,6 +1,6 @@
-import { Prisma } from "@prisma/client";
 import type { UrlRepository } from "@url-shortener/engine";
 import { db } from "./db.server";
+import { isPrismaError, PrismaErrorCode } from "./prisma-errors.server";
 
 export const links: UrlRepository = {
   async insertIfAbsent(code, destination) {
@@ -9,10 +9,7 @@ export const links: UrlRepository = {
       return true;
     } catch (error) {
       // The short code is the only unique key on ShortLink.
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
-      ) {
+      if (isPrismaError(error, PrismaErrorCode.UNIQUE_CONSTRAINT)) {
         return false;
       }
       throw error;
@@ -28,10 +25,7 @@ export const links: UrlRepository = {
       });
       return link.destination;
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2025"
-      ) {
+      if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) {
         return undefined;
       }
       throw error;

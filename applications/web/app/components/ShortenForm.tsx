@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
+import { CopyButton } from "./CopyButton";
 import type { action } from "../routes/_index";
 
 export function ShortenForm() {
@@ -86,16 +87,17 @@ export function ShortenForm() {
       </p>
       <div role="status">
         {result?.success && (
-          <div className="mt-5 flex items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-sm font-medium text-brand">
+          <div className="mt-5 flex items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50 py-2 pl-4 pr-2 text-sm font-medium text-brand">
             <CircleCheck size={18} className="shrink-0" aria-hidden />
             <a
               href={result.shortenedUrl}
               target="_blank"
               rel="noreferrer"
-              className="min-w-0 flex-1 break-all hover:underline"
+              className="min-w-0 flex-1 select-all break-all hover:underline"
             >
               {result.shortenedUrl}
             </a>
+            <CopyButton key={result.shortenedUrl} url={result.shortenedUrl} />
           </div>
         )}
       </div>

@@ -6,19 +6,14 @@ import {
 } from "lucide-react";
 import { useRevalidator } from "react-router";
 import type { Route } from "../routes/+types/_index";
+import { useFormatters } from "../hooks/useFormatters";
 import { CopyButton } from "./CopyButton";
 
 type Overview = Route.ComponentProps["loaderData"];
 type RecentLink = Overview["recentLinks"][number];
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 function LinkRow({ link }: { link: RecentLink }) {
+  const { formatDate, formatDateTime, formatNumber } = useFormatters();
   const { shortenedUrl, destination, createdAt, clicks, lastClickedAt } = link;
   return (
     <tr className="grid grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-4 first:rounded-t-2xl last:rounded-b-2xl hover:bg-slate-50 md:table-row">
@@ -46,20 +41,20 @@ function LinkRow({ link }: { link: RecentLink }) {
       <td className="mt-2 text-xs text-slate-500 md:mt-0 md:text-sm">
         <time
           dateTime={createdAt.toISOString()}
-          title={createdAt.toUTCString()}
+          title={formatDateTime(createdAt)}
         >
-          {dateFormat.format(createdAt)}
+          {formatDate(createdAt)}
         </time>
       </td>
       <td
         className="mt-2 text-right text-xs font-medium tabular-nums md:mt-0 md:text-sm"
         title={
           lastClickedAt
-            ? "Last click " + lastClickedAt.toUTCString()
+            ? "Last click " + formatDateTime(lastClickedAt)
             : undefined
         }
       >
-        {clicks.toLocaleString("en-US")}
+        {formatNumber(clicks)}
         <span className="md:sr-only">
           {clicks === 1 ? " click" : " clicks"}
         </span>
@@ -78,6 +73,7 @@ export function RecentLinks({
   totalLinks,
   totalClicks,
 }: Overview) {
+  const { formatNumber } = useFormatters();
   const { state, revalidate } = useRevalidator();
   const refreshing = state === "loading";
 
@@ -96,12 +92,12 @@ export function RecentLinks({
         >
           <span className="flex items-center gap-2">
             <Link2 size={16} aria-hidden />
-            {totalLinks.toLocaleString("en-US")}{" "}
+            {formatNumber(totalLinks)}{" "}
             {totalLinks === 1 ? "link" : "links"}
           </span>
           <span className="flex items-center gap-2">
             <MousePointerClick size={16} aria-hidden />
-            {totalClicks.toLocaleString("en-US")}{" "}
+            {formatNumber(totalClicks)}{" "}
             {totalClicks === 1 ? "click" : "clicks"}
           </span>
         </div>
@@ -166,7 +162,7 @@ export function RecentLinks({
       </div>
       {totalLinks > recentLinks.length && (
         <p className="mt-3 text-sm text-slate-600">
-          Showing the latest {recentLinks.length} links. Totals include all
+          Showing the latest {formatNumber(recentLinks.length)} links. Totals include all
           links.
         </p>
       )}

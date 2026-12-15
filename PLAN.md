@@ -9,9 +9,43 @@ with Codex. The steps below describe the intended rebuild. Each commit will
 record what changed, why we chose it and how we checked it.
 
 The [challenge](CHALLENGE_DESCRIPTION.md) gives us roughly two hours.
-Keep React Router, TypeScript, Tailwind and the existing workspace split.
 Prioritize a complete flow from creating a link to checking its clicks after
 a restart. Leave accounts, custom aliases and detailed analytics for later.
+
+## Technical decisions
+
+### Existing stack
+
+Keep the starter's split between `libs/engine` and `applications/web`.
+
+| Technology | Why keep it |
+| --- | --- |
+| TypeScript | Make the storage contract and expected outcomes explicit across workspaces. |
+| React 19 and React Router v7 | Render the page on the server, read links through loaders and handle form submissions through actions. |
+| Tailwind CSS v4 | Share spacing, typography and interaction styles across the form and list. |
+| Vite | Keep the existing development server and production build. |
+| pnpm and Turborepo | Manage workspace dependencies and run checks across both packages. |
+| Docker Compose | Give reviewers a reproducible way to start the application and verify persistence. |
+
+### New dependencies
+
+Introduce each tool in the step that first uses it.
+
+| Technology | First use and rationale |
+| --- | --- |
+| Vitest | Test link creation with a predictable generator, then run integration tests against a temporary database. |
+| Nano ID | Generate short codes with a custom alphabet. Storage still enforces uniqueness. |
+| Prisma | Manage schema migrations and keep typed database queries inside the repository implementation. |
+| SQLite | Persist links in a file on a Docker volume. This keeps setup simple for a single instance. |
+| Lucide React | Use consistent icons for actions such as copying and opening links. Give each control an accessible name. |
+
+### Optional dependencies
+
+Start with semantic HTML and Tailwind. A native button is enough to copy a
+link. If a more complex interaction calls for keyboard navigation or focus
+management, consider **shadcn/ui**. Bring only the relevant component into
+the web application, keep its source in the repository and adapt its styles
+to the existing interface.
 
 ## Backend
 

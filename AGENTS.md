@@ -7,7 +7,6 @@ the user requested. A planning request ends with documentation.
 ## Development
 
 - **KISS.** Start with the simplest change that satisfies the current case.
-  Reuse the existing stack. Explain what a new dependency buys us.
 - **SOLID.** Give each function or component one responsibility. Keep
   business rules in `libs/engine`, HTTP concerns in the routes and database
   details in the storage implementation. Pass in only the operations a
@@ -22,6 +21,17 @@ the user requested. A planning request ends with documentation.
   controls and keep one-off layout local.
 - Write code, UI text, documentation and commits in English. Use comments
   to explain a constraint or a surprising decision.
+
+## Choosing dependencies
+
+- Before adding a package, check the [technical decisions](PLAN.md#technical-decisions).
+  Prefer the existing stack when it covers the use case. Add each dependency
+  with its first use, in the workspace that needs it. Explain the benefit
+  and maintenance cost in the commit.
+- Start UI controls with semantic HTML and Tailwind. Use shadcn/ui only
+  when a specific interaction benefits from it. Keep the selected component
+  source in the web app, review its dependencies and adapt its styles to
+  the project. Verify keyboard interaction, focus and accessible names.
 
 ## One decision per commit
 
